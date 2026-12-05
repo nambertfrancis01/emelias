@@ -5,9 +5,10 @@ const GEN=`You write product listings for Emelia's Organic Products, a Jamaican 
 const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
 async function gen(env,p,cors){const parts=[{text:`Name: ${String(p.name||'').slice(0,100)}\nSize: ${String(p.size||'').slice(0,40)}\nCategory: ${String(p.cat||'').slice(0,40)}\nCurrent description: ${String(p.desc||'').slice(0,300)}`}];
  if(typeof p.image==='string'&&p.image.startsWith('https://res.cloudinary.com/')){try{const i=await fetch(p.image);if(i.ok)parts.push({inlineData:{mimeType:'image/jpeg',data:b64(await i.arrayBuffer())}})}catch{}}
- const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL||'gemini-3.5-flash-lite'}:generateContent?key=${env.GEMINI_API_KEY}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:GEN}]},contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:400,responseMimeType:'application/json'}})});
+ const r=await call(env,{systemInstruction:{parts:[{text:GEN}]},contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:400,responseMimeType:'application/json'}});
  let out={};try{out=JSON.parse((await r.json()).candidates[0].content.parts[0].text)}catch{}
  return new Response(JSON.stringify({name:out.name||'',desc:out.desc||''}),{headers:{...cors,'content-type':'application/json'}})}
+const call=async(env,body)=>{let r;for(let i=0;i<3;i++){r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL||'gemini-3.5-flash-lite'}:generateContent?key=${env.GEMINI_API_KEY}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(r.status!==503&&r.status!==429)break;await new Promise(s=>setTimeout(s,700*(i+1)))}return r};
 const hits=new Map();
 export default{async fetch(req,env){
  const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'POST,OPTIONS'};
@@ -17,6 +18,6 @@ export default{async fetch(req,env){
  h.push(now);hits.set(ip,h);
  const body=await req.json().catch(()=>({}));if(body.mode==='generate')return gen(env,body,cors);const {messages=[],mode}=body;
  const contents=messages.slice(-10).map(m=>({role:m.role==='user'?'user':'model',parts:[{text:String(m.text).slice(0,800)}]}));
- const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL||'gemini-3.5-flash-lite'}:generateContent?key=${env.GEMINI_API_KEY}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:mode==='admin'?ADMIN:PUBLIC}]},contents,generationConfig:{maxOutputTokens:500}})});
- const d=await r.json().catch(()=>({}));let reply=d?.candidates?.[0]?.content?.parts?.[0]?.text;if(!reply){reply=!env.GEMINI_API_KEY?'DEBUG: GEMINI_API_KEY secret is missing in the worker.':d?.error?'DEBUG: Gemini says '+r.status+': '+String(d.error.message).slice(0,200):'Sorry, I could not answer that. Please WhatsApp us on 876-394-0066. (DEBUG: '+(d?.promptFeedback?.blockReason||d?.candidates?.[0]?.finishReason||'empty reply')+')'}
+ const r=await call(env,{systemInstruction:{parts:[{text:mode==='admin'?ADMIN:PUBLIC}]},contents,generationConfig:{maxOutputTokens:500}});
+ const d=await r.json().catch(()=>({}));let reply=d?.candidates?.[0]?.content?.parts?.[0]?.text;if(!reply){reply=!env.GEMINI_API_KEY?'DEBUG: GEMINI_API_KEY secret is missing in the worker.':(r.status===503||r.status===429)?'I am a bit busy right now. Please try again in a moment, or WhatsApp us on 876-394-0066.':d?.error?'DEBUG: Gemini says '+r.status+': '+String(d.error.message).slice(0,200):'Sorry, I could not answer that. Please WhatsApp us on 876-394-0066. (DEBUG: '+(d?.promptFeedback?.blockReason||d?.candidates?.[0]?.finishReason||'empty reply')+')'}
  return new Response(JSON.stringify({reply}),{headers:{...cors,'content-type':'application/json'}});}};
