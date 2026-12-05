@@ -1,0 +1,19 @@
+import {useEffect,useState} from 'react';import {collection,doc,onSnapshot,query} from 'firebase/firestore';import {db} from './firebase';
+export const OWNERS=['xtaticbizadmin@gmail.com','emeliafraser2020@gmail.com'];
+export const B={name:"Emelia's Organic Products",phone:'876-394-0066',phone2:'876-370-7017',wa:'18763940066',email:'emeliafraser2020@gmail.com',
+ ig:'https://instagram.com/emeliasorganicproducts2020',fb:'https://facebook.com/search/top?q=Emelia%20Organic',tt:'https://tiktok.com/@emelias_20',loc:'Westmoreland, Jamaica'};
+export const wa=(t)=>`https://wa.me/${B.wa}?text=${encodeURIComponent(t)}`;
+const CLOUD='fbcrx643',PRESET='emeliasorganics';
+export const cl=(u,w=600)=>u&&u.includes('/upload/')?u.replace('/upload/',`/upload/f_auto,q_auto,w_${w},c_limit/`):u;
+export async function upload(file){const f=new FormData();f.append('file',file);f.append('upload_preset',PRESET);
+ const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`,{method:'POST',body:f});const d=await r.json();if(!d.secure_url)throw new Error('Upload failed');return d.secure_url;}
+export const jmd=n=>'J$'+Number(n||0).toLocaleString();
+export function useCol(name){const[l,s]=useState(null);useEffect(()=>onSnapshot(query(collection(db,name)),q=>s(q.docs.map(d=>({id:d.id,...d.data()}))),()=>s([])),[name]);return l;}
+export function useSite(){const[s,set]=useState({});useEffect(()=>onSnapshot(doc(db,'settings','site'),d=>set(d.data()||{}),()=>{}),[]);return s;}
+export const DEFAULTS=[
+{id:'d1',name:'Ayurvedic Hair Tonic',size:'2oz (60ml)',price:1600,cat:'Hair',desc:'Promotes growth, prevents loss, nourishes the scalp.',tone:'#1f7a3a'},
+{id:'d2',name:'Ayurvedic Hair Tonic',size:'4oz (120ml)',price:3200,cat:'Hair',desc:'The bigger bottle for the full growth journey.',tone:'#1f7a3a'},
+{id:'d3',name:'Fusion Hair Growth Oil + Herbal Butter',size:'Combo',price:3600,cat:'Hair',desc:'Stimulates growth, reduces breakage, adds shine.',tone:'#7a4a1f'},
+{id:'d4',name:'Black Castor Oil',size:'1 Litre',price:13000,cat:'Hair',desc:'Traditional, thick, pure. No salt. Also sold by the gallon.',tone:'#4a2410'},
+{id:'d5',name:'Fusion Pain Relief Rub',size:'2oz (60ml)',price:1500,cat:'Relief',desc:'Soothes muscles and joints with ginger and herbs.',tone:'#b02a1a'},
+{id:'d6',name:'Kojic Acid Soap',size:'Bar',price:0,cat:'Skin',desc:'Handcrafted with turmeric and coconut oil. Ask for price.',tone:'#c9871a'}];

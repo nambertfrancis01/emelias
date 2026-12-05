@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn(){ return request.auth != null && request.auth.token.email_verified == true || request.auth != null && request.auth.token.firebase.sign_in_provider == 'password'; }
+    function email(){ return request.auth.token.email.lower(); }
+    function owner(){ return signedIn() && email() in ['xtaticbizadmin@gmail.com','emeliafraser2020@gmail.com']; }
+    function admin(){ return owner() || (signedIn() && exists(/databases/$(db)/documents/admins/$(email()))); }
+    match /products/{id}{ allow read: if true; allow write: if admin(); }
+    match /settings/{id}{ allow read: if true; allow write: if admin(); }
+    match /admins/{id}{ allow read: if admin(); allow write: if owner(); }
+    match /invoices/{id}{ allow read, write: if admin(); }
+    match /ledger/{id}{ allow read, write: if admin(); }
+  }
+}
