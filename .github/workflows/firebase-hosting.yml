@@ -15,7 +15,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_ASSISTANT_URL: ${{ vars.VITE_ASSISTANT_URL }}
+          VITE_ASSISTANT_URL: ${{ vars.VITE_ASSISTANT_URL || vars.VITE_ADMIN_WORKER_URL }}
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
