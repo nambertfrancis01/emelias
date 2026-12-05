@@ -4,7 +4,7 @@ const GO=/\[\[go:(\w+)\]\]/;const clean=t=>t.replace(GO,'').replace(/[*_#`>]/g,'
 class Safe extends Component{state={e:null};static getDerivedStateFromError(e){return{e:String(e&&e.stack||e).slice(0,300)}}render(){return this.state.e?<div className="ai"><div className="aibox" style={{height:'auto',padding:12,fontSize:'.8rem'}}><b>Assistant error</b><p style={{wordBreak:'break-word'}}>{this.state.e}</p><button className="btn" onClick={()=>this.setState({e:null})}>Try again</button></div></div>:this.props.children}}
 export default function Assistant(p){return <Safe><Inner {...p}/></Safe>}
 function Inner({mode}){const[o,setO]=useState(false),[m,setM]=useState([{role:'model',text:mode==='admin'?'Need help finding something in the dashboard?':'Wah gwaan! Ask me about our oils, soaps or how to order.'}]),[t,setT]=useState(''),[b,setB]=useState(false),[listen,setL]=useState(false),[voice,setV]=useState(false),end=useRef(),rec=useRef();
- useEffect(()=>end.current?.scrollIntoView(),[m,o]);
+ useEffect(()=>{end.current?.scrollIntoView()},[m,o]);
  useEffect(()=>{if(!o&&TTS)speechSynthesis.cancel();if(!o)rec.current?.stop()},[o]);
  const say=x=>{try{if(!voice||!TTS)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean(x));u.lang='en-US';speechSynthesis.speak(u)}catch{}};
  async function ask(text){text=text.trim();if(!text||b)return;const n=[...m,{role:'user',text}];setM(n);setT('');setB(true);let reply;
