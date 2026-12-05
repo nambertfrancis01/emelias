@@ -39,3 +39,5 @@ input,select{padding:12px;border:1.5px solid #b9c4b4;border-radius:8px;font:inhe
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sum div{background:var(--g);color:#fff;padding:12px;border-radius:10px;font-size:.8rem}.sum b{display:block;font-size:1.05rem;color:var(--gold)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--season);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.aihead span{display:flex;gap:4px}.aihead button{font-size:1.1rem}.aibox form .aimic{background:#fff;font-size:1.2rem;padding:0 12px;border-right:1px solid #ddd}.aimic.on{background:#fbd5d0!important;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.5}}

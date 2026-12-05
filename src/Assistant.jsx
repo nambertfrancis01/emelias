@@ -1,10 +1,19 @@
 import {useState,useRef,useEffect} from 'react';
-export default function Assistant({mode}){const[o,setO]=useState(false),[m,setM]=useState([{role:'model',text:mode==='admin'?'Need help finding something in the dashboard?':'Wah gwaan! Ask me about our oils, soaps or how to order.'}]),[t,setT]=useState(''),[b,setB]=useState(false),end=useRef();
+const SR=typeof window!=='undefined'&&(window.SpeechRecognition||window.webkitSpeechRecognition),TTS=typeof window!=='undefined'&&'speechSynthesis' in window;
+const clean=t=>t.replace(/[*_#`>]/g,'').replace(/\s+/g,' ').trim();
+export default function Assistant({mode}){const[o,setO]=useState(false),[m,setM]=useState([{role:'model',text:mode==='admin'?'Need help finding something in the dashboard?':'Wah gwaan! Ask me about our oils, soaps or how to order.'}]),[t,setT]=useState(''),[b,setB]=useState(false),[listen,setL]=useState(false),[voice,setV]=useState(false),end=useRef(),rec=useRef();
  useEffect(()=>end.current?.scrollIntoView(),[m,o]);
- async function send(e){e.preventDefault();if(!t.trim()||b)return;const n=[...m,{role:'user',text:t}];setM(n);setT('');setB(true);
-  try{const r=await fetch(import.meta.env.VITE_ASSISTANT_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:n.slice(1),mode})});setM([...n,{role:'model',text:(await r.json()).reply}])}
-  catch{setM([...n,{role:'model',text:'I am offline right now. WhatsApp us on 876-394-0066.'}])}setB(false)}
- return <div className="ai">{o&&<div className="aibox"><div className="aihead">{mode==='admin'?'Admin guide':"Ask Emelia's"}<button onClick={()=>setO(false)} aria-label="Close">×</button></div>
+ useEffect(()=>{if(!o&&TTS)speechSynthesis.cancel();if(!o)rec.current?.stop()},[o]);
+ const say=x=>{if(!voice||!TTS)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean(x));u.lang='en-US';speechSynthesis.speak(u)};
+ async function ask(text){text=text.trim();if(!text||b)return;const n=[...m,{role:'user',text}];setM(n);setT('');setB(true);let reply;
+  try{const r=await fetch(import.meta.env.VITE_ASSISTANT_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:n.slice(1),mode})});reply=(await r.json()).reply}
+  catch{reply='I am offline right now. WhatsApp us on 876-394-0066.'}
+  setM([...n,{role:'model',text:reply}]);setB(false);say(reply)}
+ const send=e=>{e.preventDefault();ask(t)};
+ function mic(){if(listen){rec.current?.stop();return}if(TTS)speechSynthesis.cancel();const r=new SR();r.lang='en-US';r.interimResults=true;r.continuous=false;rec.current=r;let fin='';
+  r.onresult=e=>{let x='';for(const c of e.results)x+=c[0].transcript;fin=x;setT(x)};
+  r.onend=()=>{setL(false);if(fin.trim()){setV(true);ask(fin)}};r.onerror=()=>setL(false);setL(true);r.start()}
+ return <div className="ai">{o&&<div className="aibox"><div className="aihead">{mode==='admin'?'Admin guide':"Ask Emelia's"}<span>{TTS&&<button onClick={()=>{if(voice)speechSynthesis.cancel();setV(!voice)}} aria-label={voice?'Mute voice replies':'Turn on voice replies'} aria-pressed={voice}>{voice?'🔊':'🔇'}</button>}<button onClick={()=>setO(false)} aria-label="Close">×</button></span></div>
  <div className="aimsg">{m.map((x,i)=><p key={i} className={x.role}>{x.text}</p>)}{b&&<p className="model">…</p>}<div ref={end}/></div>
- <form onSubmit={send}><input value={t} onChange={e=>setT(e.target.value)} placeholder="Type a question"/><button>Send</button></form></div>}
+ <form onSubmit={send}>{SR&&<button type="button" className={'aimic'+(listen?' on':'')} onClick={mic} aria-label={listen?'Stop listening':'Speak'}>🎤</button>}<input value={t} onChange={e=>setT(e.target.value)} placeholder={listen?'Listening…':'Type or tap the mic'}/><button>Send</button></form></div>}
  <button className="aifab" onClick={()=>setO(!o)} aria-label="Open assistant">🌿</button></div>}

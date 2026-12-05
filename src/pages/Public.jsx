@@ -15,7 +15,6 @@ export function Home({site}){const[i,s]=useState(0),r=useRef(),f=F[i],m=site.her
   <div className="cta"><a className="btn" href={wa(`Hi! I'd like to order the ${f.p}.`)} target="_blank" rel="noreferrer">Order on WhatsApp</a><Link className="btn ghost" to="/shop">See all products</Link></div>
   <div className="tabs" role="tablist">{F.map((x,n)=><button key={x.k} role="tab" aria-selected={n===i} className={n===i?'on':''} onClick={()=>s(n)}>{x.k}</button>)}</div></div>
  <div className="stage" key={'b'+i}><Bottle c={f.c}/><div className="tag"><b>{f.p}</b><span>{f.pr}</span></div></div></section>
- <section className="wrap strip"><p>Made by hand in Westmoreland. No salt. No shortcuts.</p><p>Castor oil by the gallon. Delivery island-wide or pickup.</p><p>Order, ask, or reorder on WhatsApp {B.phone}</p></section>
  <section className="wrap"><h2>Fresh from the kitchen table</h2><Grid items={(prods&&prods.length?prods:DEFAULTS).slice(0,4)}/><Link className="btn" to="/shop">Browse everything</Link></section></>}
 const Grid=({items})=><div className="grid">{items.map(p=><article className="card" key={p.id} style={{'--tone':p.tone||'#1f7a3a'}}><div className="pic"><Bottle c={p.tone||'#1f7a3a'} img={p.image}/></div>
  <h3>{p.name}</h3><small>{p.size}</small><p>{p.desc}</p><div className="row"><b>{p.price?jmd(p.price):'Ask'}</b>{p.inStock===false?<em>Sold out</em>:<a href={wa(`Hi! I'd like the ${p.name} (${p.size}).`)} target="_blank" rel="noreferrer">Order</a>}</div></article>)}</div>;
