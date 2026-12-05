@@ -1,6 +1,6 @@
 import {useState,useRef,useEffect} from 'react';
 const SR=typeof window!=='undefined'&&(window.SpeechRecognition||window.webkitSpeechRecognition),TTS=typeof window!=='undefined'&&'speechSynthesis' in window;
-const clean=t=>t.replace(/[*_#`>]/g,'').replace(/\s+/g,' ').trim();
+const GO=/\[\[go:(\w+)\]\]/;const clean=t=>t.replace(GO,'').replace(/[*_#`>]/g,'').replace(/\s+/g,' ').trim();
 export default function Assistant({mode}){const[o,setO]=useState(false),[m,setM]=useState([{role:'model',text:mode==='admin'?'Need help finding something in the dashboard?':'Wah gwaan! Ask me about our oils, soaps or how to order.'}]),[t,setT]=useState(''),[b,setB]=useState(false),[listen,setL]=useState(false),[voice,setV]=useState(false),end=useRef(),rec=useRef();
  useEffect(()=>end.current?.scrollIntoView(),[m,o]);
  useEffect(()=>{if(!o&&TTS)speechSynthesis.cancel();if(!o)rec.current?.stop()},[o]);
@@ -14,6 +14,6 @@ export default function Assistant({mode}){const[o,setO]=useState(false),[m,setM]
   r.onresult=e=>{let x='';for(const c of e.results)x+=c[0].transcript;fin=x;setT(x)};
   r.onend=()=>{setL(false);if(fin.trim()){setV(true);ask(fin)}};r.onerror=()=>setL(false);setL(true);r.start()}
  return <div className="ai">{o&&<div className="aibox"><div className="aihead">{mode==='admin'?'Admin guide':"Ask Emelia's"}<span>{TTS&&<button onClick={()=>{if(voice)speechSynthesis.cancel();setV(!voice)}} aria-label={voice?'Mute voice replies':'Turn on voice replies'} aria-pressed={voice}>{voice?'🔊':'🔇'}</button>}<button onClick={()=>setO(false)} aria-label="Close">×</button></span></div>
- <div className="aimsg">{m.map((x,i)=><p key={i} className={x.role}>{x.text}</p>)}{b&&<p className="model">…</p>}<div ref={end}/></div>
+ <div className="aimsg">{m.map((x,i)=>{const g=x.text.match(GO);return <p key={i} className={x.role}>{x.text.replace(GO,'').trim()}{g&&<button type="button" className="aigo" onClick={()=>{window.dispatchEvent(new CustomEvent('admin-go',{detail:g[1]}));setO(false)}}>Go to {g[1]} →</button>}</p>})}{b&&<p className="model">…</p>}<div ref={end}/></div>
  <form onSubmit={send}>{SR&&<button type="button" className={'aimic'+(listen?' on':'')} onClick={mic} aria-label={listen?'Stop listening':'Speak'}>🎤</button>}<input value={t} onChange={e=>setT(e.target.value)} placeholder={listen?'Listening…':'Type or tap the mic'}/><button>Send</button></form></div>}
  <button className="aifab" onClick={()=>setO(!o)} aria-label="Open assistant">🌿</button></div>}

@@ -41,3 +41,4 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .aihead span{display:flex;gap:4px}.aihead button{font-size:1.1rem}.aibox form .aimic{background:#fff;font-size:1.2rem;padding:0 12px;border-right:1px solid #ddd}.aimic.on{background:#fbd5d0!important;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.5}}
+.aigo{display:block;margin-top:6px;background:var(--gold);border:0;border-radius:10px;padding:6px 10px;font-weight:700}
