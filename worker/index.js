@@ -18,5 +18,5 @@ export default{async fetch(req,env){
  const body=await req.json().catch(()=>({}));if(body.mode==='generate')return gen(env,body,cors);const {messages=[],mode}=body;
  const contents=messages.slice(-10).map(m=>({role:m.role==='user'?'user':'model',parts:[{text:String(m.text).slice(0,800)}]}));
  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${env.GEMINI_API_KEY}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:mode==='admin'?ADMIN:PUBLIC}]},contents,generationConfig:{maxOutputTokens:500,thinkingConfig:{thinkingBudget:0}}})});
- const d=await r.json();const reply=d?.candidates?.[0]?.content?.parts?.[0]?.text||'Sorry, I could not answer that. Please WhatsApp us on 876-394-0066.';
+ const d=await r.json().catch(()=>({}));let reply=d?.candidates?.[0]?.content?.parts?.[0]?.text;if(!reply){reply=!env.GEMINI_API_KEY?'DEBUG: GEMINI_API_KEY secret is missing in the worker.':d?.error?'DEBUG: Gemini says '+r.status+': '+String(d.error.message).slice(0,200):'Sorry, I could not answer that. Please WhatsApp us on 876-394-0066. (DEBUG: '+(d?.promptFeedback?.blockReason||d?.candidates?.[0]?.finishReason||'empty reply')+')'}
  return new Response(JSON.stringify({reply}),{headers:{...cors,'content-type':'application/json'}});}};
