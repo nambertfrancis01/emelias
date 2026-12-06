@@ -5,6 +5,7 @@ export const B={name:"Emelia's Organic Products",phone:'876-394-0066',phone2:'87
 export const wa=(t)=>`https://wa.me/${B.wa}?text=${encodeURIComponent(t)}`;
 const CLOUD='fbcrx643',PRESET='emeliasorganics';
 export const cl=(u,w=600)=>u&&u.includes('/upload/')?u.replace('/upload/',`/upload/f_auto,q_auto,w_${w},c_limit/`):u;
+export const clp=(u,w=500)=>u&&u.includes('/upload/')?u.replace('/upload/',`/upload/f_auto,q_auto,w_${w},ar_3:4,c_fill,g_auto/`):u;
 export async function upload(file){const f=new FormData();f.append('file',file);f.append('upload_preset',PRESET);
  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`,{method:'POST',body:f});const d=await r.json();if(!d.secure_url)throw new Error('Upload failed');return d.secure_url;}
 export const jmd=n=>'J$'+Number(n||0).toLocaleString();

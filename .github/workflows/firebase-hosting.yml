@@ -16,6 +16,13 @@ jobs:
       - run: npm run build
         env:
           VITE_ASSISTANT_URL: ${{ vars.VITE_ASSISTANT_URL || vars.VITE_ADMIN_WORKER_URL }}
+      - name: Deploy Firestore rules (needs rules permission on the service account)
+        continue-on-error: true
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx --yes firebase-tools@latest deploy --only firestore:rules --project emeliasorganicproducts
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}

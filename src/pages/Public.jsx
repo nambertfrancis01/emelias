@@ -1,5 +1,5 @@
 import {useState,useRef} from 'react';import {Link} from 'react-router-dom';
-import {B,wa,cl,jmd,useCol,DEFAULTS} from '../config';
+import {B,wa,cl,clp,jmd,useCol,DEFAULTS} from '../config';import {useCart} from '../cart';
 const Bottle=({c,img})=>img?<img src={cl(img,500)} alt="" loading="lazy" className="bimg"/>:<svg viewBox="0 0 100 180" className="bsvg" aria-hidden><rect x="38" y="4" width="24" height="22" rx="4" fill="#1a1a1a"/><path d="M40 26h20l-2 14H42z" fill="#e8e3d0"/><rect x="18" y="40" width="64" height="132" rx="18" fill={c}/><rect x="26" y="74" width="48" height="62" rx="6" fill="#fbf6e6"/><path d="M40 112q10-22 20 0" stroke="#1f7a3a" strokeWidth="5" fill="none"/></svg>;
 const F=[{k:'Hair',h:'Grow it back, naturally.',p:'Ayurvedic Hair Tonic',pr:'From J$1,600',c:'#1f7a3a',t:'Edges, bald spots, weak ends. Rosemary, coconut and aloe, made in small batches.'},
 {k:'Skin',h:'Glow from the root.',p:'Kojic Acid Soap',pr:'Ask for price',c:'#c9871a',t:'Handcrafted with turmeric and coconut oil for brighter, softer skin.'},
@@ -16,8 +16,10 @@ export function Home({site}){const[i,s]=useState(0),r=useRef(),f=F[i],m=site.her
   <div className="tabs" role="tablist">{F.map((x,n)=><button key={x.k} role="tab" aria-selected={n===i} className={n===i?'on':''} onClick={()=>s(n)}>{x.k}</button>)}</div></div>
  <div className="stage" key={'b'+i}><Bottle c={f.c}/><div className="tag"><b>{f.p}</b><span>{f.pr}</span></div></div></section>
  <section className="wrap"><h2>Fresh from the kitchen table</h2><Grid items={(prods&&prods.length?prods:DEFAULTS).slice(0,4)}/><Link className="btn" to="/shop">Browse everything</Link></section></>}
-const Grid=({items})=><div className="grid">{items.map(p=><article className="card" key={p.id} style={{'--tone':p.tone||'#1f7a3a'}}><div className="pic"><Bottle c={p.tone||'#1f7a3a'} img={p.image}/></div>
- <h3>{p.name}</h3><small>{p.size}</small><p>{p.desc}</p><div className="row"><b>{p.price?jmd(p.price):'Ask'}</b>{p.inStock===false?<em>Sold out</em>:<a href={wa(`Hi! I'd like the ${p.name} (${p.size}).`)} target="_blank" rel="noreferrer">Order</a>}</div></article>)}</div>;
+function Card({p}){const{add}=useCart(),[ok,s]=useState(false),out=p.inStock===false;
+ return <article className="card" style={{'--tone':p.tone||'#1f7a3a'}}><div className="pic">{p.image?<img src={clp(p.image,500)} alt={p.name} loading="lazy" className="pimg"/>:<Bottle c={p.tone||'#1f7a3a'}/>}{out&&<span className="sold">Sold out</span>}</div>
+ <h3>{p.name}</h3><small>{p.size}</small><p>{p.desc}</p><div className="row"><b>{p.price?jmd(p.price):'Ask'}</b>{out?<em>Sold out</em>:p.price?<button className="add" onClick={()=>{add(p);s(true);setTimeout(()=>s(false),1200)}}>{ok?'Added ✓':'Add to cart'}</button>:<a href={wa(`Hi! I'd like the ${p.name} (${p.size}).`)} target="_blank" rel="noreferrer">Ask</a>}</div></article>}
+const Grid=({items})=><div className="grid">{items.map(p=><Card key={p.id} p={p}/>)}</div>;
 export function Shop(){const p=useCol('products'),[c,sc]=useState('All'),all=p&&p.length?p:DEFAULTS,cats=['All',...new Set(all.map(x=>x.cat).filter(Boolean))];
  return <section className="wrap"><h1>Shop</h1><div className="tabs">{cats.map(x=><button key={x} className={x===c?'on':''} onClick={()=>sc(x)}>{x}</button>)}</div>
  <Grid items={all.filter(x=>c==='All'||x.cat===c)}/><p className="note">Castor oil and coconut oil sold by the gallon too. Message us for bulk prices.</p></section>}
