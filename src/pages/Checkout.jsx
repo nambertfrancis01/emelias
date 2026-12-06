@@ -11,7 +11,7 @@ const Thumb=({p})=><div className="th">{p.image?<img src={clp(p.image,120)} alt=
 export function Cart(){const{items,setQty,subtotal}=useCart();
  if(!items.length)return <section className="wrap co"><h1>Your cart</h1><p>Your cart is empty.</p><Link className="btn" to="/shop">Browse the shop</Link></section>;
  return <section className="wrap co"><h1>Your cart</h1>
- {items.map(x=><div className="ci" key={x.id}><Thumb p={x}/><div className="cm"><b>{x.name}</b><small>{x.size}</small><span>{jmd(x.price)}</span></div>
+ {items.map(x=><div className="ci" key={x.id}><Thumb p={x}/><div className="cm"><b>{x.name}</b><small>{x.size}</small>{x.inc?.length>0&&<small>Includes: {x.inc.join(' + ')}</small>}<span>{jmd(x.price)}</span></div>
   <div className="qty"><button aria-label="Less" onClick={()=>setQty(x.id,x.qty-1)}>−</button><b>{x.qty}</b><button aria-label="More" onClick={()=>setQty(x.id,x.qty+1)}>+</button></div></div>)}
  <div className="tot"><span>Subtotal</span><b>{jmd(subtotal)}</b></div><p className="note">Shipping is added at checkout.</p>
  <div className="cta"><Link className="btn" to="/checkout">Checkout</Link><Link className="btn ghost" to="/shop">Keep shopping</Link></div></section>}
@@ -21,7 +21,7 @@ export function Checkout(){const{items,subtotal,clear}=useCart(),ship=useCol('sh
  if(ship===null)return <p className="pad">Loading…</p>;
  const act=ship.filter(s=>s.active!==false).sort((a,b)=>(+a.cost||0)-(+b.cost||0)),list=act.length?act:[FALLBACK],sh=list.find(x=>x.id===sid)||list[0],cost=+sh.cost||0,total=subtotal+cost,set=k=>e=>sF({...f,[k]:e.target.value});
  const go=async e=>{e.preventDefault();sE('');if(f.phone.replace(/\D/g,'').length<7)return sE('Please enter a valid phone number.');sB(true);
-  try{const no='EO-'+Date.now().toString(36).toUpperCase().slice(-6),base={no,items:items.map(({id,name,size,price,qty})=>({id,name,size,price,qty})),subtotal,shipping:{id:sh.id,name:sh.name,cost},total,customer:{name:f.name.trim(),phone:f.phone.trim(),email:f.email.trim(),address:f.address.trim(),parish:f.parish,notes:f.notes.trim()},status:'new'};
+  try{const no='EO-'+Date.now().toString(36).toUpperCase().slice(-6),base={no,items:items.map(({id,name,size,price,qty,inc})=>({id,name,size,price,qty,inc:inc||[]})),subtotal,shipping:{id:sh.id,name:sh.name,cost},total,customer:{name:f.name.trim(),phone:f.phone.trim(),email:f.email.trim(),address:f.address.trim(),parish:f.parish,notes:f.notes.trim()},status:'new'};
    await addDoc(collection(db,'orders'),{...base,at:serverTimestamp()});
    try{localStorage.setItem('eo_last',JSON.stringify({...base,at:Date.now()}));localStorage.setItem('eo_cust',JSON.stringify(base.customer))}catch{}
    clear();nav('/order-placed')}catch{sE('Could not place your order. Check your connection and try again, or WhatsApp us.');sB(false)}};
