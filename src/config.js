@@ -10,6 +10,8 @@ export const parseList=t=>{const s=String(t||'').replace(/\r/g,'');let parts=s.s
  return parts.map(x=>x.replace(/^\s*(?:[-–—*•·●▪◦✓✔☑►▶→>]+|\p{Extended_Pictographic}\uFE0F?|\(?\d{1,2}[.)]|[a-z][.)])\s*/iu,'').trim()).filter(x=>{const k=x.toLowerCase();if(!x||seen.has(k))return false;seen.add(k);return true}).slice(0,30)};
 export const variantsOf=p=>Array.isArray(p.variants)&&p.variants.length?p.variants:[{size:p.size||'',price:+p.price||0}];
 export const vId=(p,v,n)=>n>1?`${p.id}|${v.size}`:p.id;
+export const BANK_PRESETS=[['JN Bank','jn'],['Scotiabank','scotiabank'],['NCB','ncb'],['JMMB Bank','jmmb'],['JMMB Bank (stacked logo)','jmmb-stacked','JMMB Bank'],['First Global Bank','first-global'],['CIBC','cibc'],['Sagicor Bank','sagicor'],['BPay by Barita','bpay-barita']].map(([label,f,n])=>({label,logo:`/logos/${f}.png`,fill:{bank:n||label}}));
+export const SHIP_PRESETS=[['Knutsford Express','knutsford'],['Zip Mail','zipmail']].map(([label,f])=>({label,logo:`/logos/${f}.png`,fill:{name:label}}));
 export async function upload(file){const f=new FormData();f.append('file',file);f.append('upload_preset',PRESET);
  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`,{method:'POST',body:f});const d=await r.json();if(!d.secure_url)throw new Error('Upload failed');return d.secure_url;}
 export const jmd=n=>'J$'+Number(n||0).toLocaleString();

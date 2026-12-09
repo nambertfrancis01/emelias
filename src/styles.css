@@ -80,3 +80,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .cit{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f1f7ee;border-radius:8px;padding:8px 10px}.cit small{color:#6b7a6e}
 .pick{display:grid;grid-template-columns:1fr 1fr 72px;gap:6px}.pick select,.pick input{padding:10px;border:1px solid #cfc6a4;border-radius:8px;font:inherit;min-width:0;background:#fff}
 @media(max-width:480px){.pick{grid-template-columns:1fr 72px}.pick select:first-child{grid-column:1/-1}}
+
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pt{display:grid;gap:4px;justify-items:center;align-content:center;padding:8px 4px;background:#fff;border:2px solid #d9d2b8;border-radius:10px;cursor:pointer;font:inherit;min-height:74px}.pt img{height:30px;width:auto;max-width:100%;object-fit:contain}.pt small{font-size:.7rem;text-align:center;line-height:1.1}.pt.on{border-color:var(--g);background:#f1f7ee}
+.ship img{height:40px;width:auto;max-width:96px;object-fit:contain}.bh img{height:44px;width:auto;max-width:130px;object-fit:contain}
