@@ -1,4 +1,4 @@
-import {useState,useRef,useEffect} from 'react';import {createPortal} from 'react-dom';import {Link} from 'react-router-dom';
+import {useState,useRef,useEffect,useLayoutEffect} from 'react';import {createPortal} from 'react-dom';import {Link} from 'react-router-dom';
 import {B,wa,cl,clp,jmd,useCol,DEFAULTS,variantsOf,vId} from '../config';import {useCart} from '../cart';
 const Bottle=({c,img})=>img?<img src={cl(img,500)} alt="" loading="lazy" className="bimg"/>:<svg viewBox="0 0 100 180" className="bsvg" aria-hidden><rect x="38" y="4" width="24" height="22" rx="4" fill="#1a1a1a"/><path d="M40 26h20l-2 14H42z" fill="#e8e3d0"/><rect x="18" y="40" width="64" height="132" rx="18" fill={c}/><rect x="26" y="74" width="48" height="62" rx="6" fill="#fbf6e6"/><path d="M40 112q10-22 20 0" stroke="#1f7a3a" strokeWidth="5" fill="none"/></svg>;
 const F=[{k:'Hair',h:'Grow it back, naturally.',p:'Ayurvedic Hair Tonic',pr:'From J$1,600',c:'#1f7a3a',t:'Edges, bald spots, weak ends. Rosemary, coconut and aloe, made in small batches.'},
@@ -6,9 +6,10 @@ const F=[{k:'Hair',h:'Grow it back, naturally.',p:'Ayurvedic Hair Tonic',pr:'Fro
 {k:'Relief',h:'Ease it. Rub it. Move.',p:'Fusion Pain Relief Rub',pr:'J$1,500',c:'#b02a1a',t:'Ginger, mint and pepper for tired muscles and joints.'}];
 const Cta=({s,t})=>{const l=s.link||'/shop',x=/^https?:\/\//.test(l);return x?<a className="btn" tabIndex={t} href={l} target="_blank" rel="noreferrer">{s.btn||'Shop now'}</a>:<Link className="btn" tabIndex={t} to={l.startsWith('/')?l:'/'+l}>{s.btn||'Shop now'}</Link>};
 function Hero({site}){const m=site.heroMobile,d=site.heroDesktop,custom=Array.isArray(site.heroSlides)?site.heroSlides.filter(x=>x&&(x.h||x.image)):[],
- slides=custom.length?custom.map(x=>({...x,kind:'img'})):F.map(f=>({kind:'bottle',h:f.h,t:f.t,c:f.c,p:f.p,pr:f.pr})),n=slides.length,[i,setI]=useState(0),[play,setPlay]=useState(true),[hov,setHov]=useState(false),tx=useRef(null),idx=Math.min(i,n-1),go=k=>setI((idx+k+n)%n);
+ slides=custom.length?custom.map(x=>({...x,kind:'img'})):F.map(f=>({kind:'bottle',h:f.h,t:f.t,c:f.c,p:f.p,pr:f.pr})),n=slides.length,[i,setI]=useState(0),[play,setPlay]=useState(true),[hov,setHov]=useState(false),tx=useRef(null),idx=Math.min(i,n-1),go=k=>setI((idx+k+n)%n),[hdr,setHdr]=useState(62);
+ useLayoutEffect(()=>{const q=['.ribbon','.nav'],set=()=>setHdr(q.reduce((a,s)=>{const e=document.querySelector(s);return a+(e?e.offsetHeight:0)},0)||62);set();window.addEventListener('resize',set);const ro=window.ResizeObserver?new ResizeObserver(set):null;q.forEach(s=>{const e=document.querySelector(s);if(e&&ro)ro.observe(e)});return()=>{window.removeEventListener('resize',set);if(ro)ro.disconnect()}},[]);
  useEffect(()=>{if(n<2||!play||hov)return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const id=setInterval(()=>setI(x=>(x+1)%n),6500);return()=>clearInterval(id)},[n,play,hov]);
- return <section className="hero" aria-roledescription="carousel" aria-label="Featured" style={{'--tone':slides[idx].c||'#1f7a3a'}} onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
+ return <section className="hero" aria-roledescription="carousel" aria-label="Featured" style={{'--tone':slides[idx].c||'#1f7a3a','--hdr':hdr+'px'}} onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
   onTouchStart={e=>{tx.current=e.touches[0].clientX}} onTouchEnd={e=>{if(tx.current==null)return;const dx=e.changedTouches[0].clientX-tx.current;tx.current=null;if(Math.abs(dx)>50)go(dx<0?1:-1)}}
   onKeyDown={e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)}}>
  {(m||d)&&<picture className="hbg"><source media="(min-width:768px)" srcSet={d&&cl(d,1800)}/><img src={cl(m||d,800)} alt=""/></picture>}
