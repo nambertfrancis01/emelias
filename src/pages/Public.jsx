@@ -4,17 +4,25 @@ const Bottle=({c,img})=>img?<img src={cl(img,500)} alt="" loading="lazy" classNa
 const F=[{k:'Hair',h:'Grow it back, naturally.',p:'Ayurvedic Hair Tonic',pr:'From J$1,600',c:'#1f7a3a',t:'Edges, bald spots, weak ends. Rosemary, coconut and aloe, made in small batches.'},
 {k:'Skin',h:'Glow from the root.',p:'Kojic Acid Soap',pr:'Ask for price',c:'#c9871a',t:'Handcrafted with turmeric and coconut oil for brighter, softer skin.'},
 {k:'Relief',h:'Ease it. Rub it. Move.',p:'Fusion Pain Relief Rub',pr:'J$1,500',c:'#b02a1a',t:'Ginger, mint and pepper for tired muscles and joints.'}];
-export function Home({site}){const[i,s]=useState(0),r=useRef(),f=F[i],m=site.heroMobile,d=site.heroDesktop;
- const mv=e=>{const b=r.current.getBoundingClientRect();r.current.style.setProperty('--mx',((e.clientX-b.left)/b.width-.5).toFixed(2));r.current.style.setProperty('--my',((e.clientY-b.top)/b.height-.5).toFixed(2))};
- const prods=useCol('products');
- return <><section className="hero" ref={r} onPointerMove={mv} style={{'--tone':f.c}}>
- {(m||d)&&<picture><source media="(min-width:768px)" srcSet={d&&cl(d,1800)}/><img src={cl(m||d,800)} alt="" fetchpriority="high"/></picture>}
+const Cta=({s,t})=>{const l=s.link||'/shop',x=/^https?:\/\//.test(l);return x?<a className="btn" tabIndex={t} href={l} target="_blank" rel="noreferrer">{s.btn||'Shop now'}</a>:<Link className="btn" tabIndex={t} to={l.startsWith('/')?l:'/'+l}>{s.btn||'Shop now'}</Link>};
+function Hero({site}){const m=site.heroMobile,d=site.heroDesktop,custom=Array.isArray(site.heroSlides)?site.heroSlides.filter(x=>x&&(x.h||x.image)):[],
+ slides=custom.length?custom.map(x=>({...x,kind:'img'})):F.map(f=>({kind:'bottle',h:f.h,t:f.t,c:f.c,p:f.p,pr:f.pr})),n=slides.length,[i,setI]=useState(0),[play,setPlay]=useState(true),[hov,setHov]=useState(false),tx=useRef(null),idx=Math.min(i,n-1),go=k=>setI((idx+k+n)%n);
+ useEffect(()=>{if(n<2||!play||hov)return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const id=setInterval(()=>setI(x=>(x+1)%n),6500);return()=>clearInterval(id)},[n,play,hov]);
+ return <section className="hero" aria-roledescription="carousel" aria-label="Featured" style={{'--tone':slides[idx].c||'#1f7a3a'}} onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
+  onTouchStart={e=>{tx.current=e.touches[0].clientX}} onTouchEnd={e=>{if(tx.current==null)return;const dx=e.changedTouches[0].clientX-tx.current;tx.current=null;if(Math.abs(dx)>50)go(dx<0?1:-1)}}
+  onKeyDown={e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)}}>
+ {(m||d)&&<picture className="hbg"><source media="(min-width:768px)" srcSet={d&&cl(d,1800)}/><img src={cl(m||d,800)} alt=""/></picture>}
  <div className="leaf l1"/><div className="leaf l2"/><div className="leaf l3"/>
- <div className="hcopy"><img className="seal" src="/logo-240.png" width="96" height="96" alt="Emelia's Organic Products seal"/>
-  <h1 key={i}>{f.h}</h1><p key={'p'+i}>{f.t}</p>
-  <div className="cta"><a className="btn" href={wa(`Hi! I'd like to order the ${f.p}.`)} target="_blank" rel="noreferrer">Order on WhatsApp</a><Link className="btn ghost" to="/shop">See all products</Link></div>
-  <div className="tabs" role="tablist">{F.map((x,n)=><button key={x.k} role="tab" aria-selected={n===i} className={n===i?'on':''} onClick={()=>s(n)}>{x.k}</button>)}</div></div>
- <div className="stage" key={'b'+i}><Bottle c={f.c}/><div className="tag"><b>{f.p}</b><span>{f.pr}</span></div></div></section>
+ <div className="track" style={{transform:`translateX(-${idx*100}%)`}}>{slides.map((s,k)=>{const a=k===idx,t=a?0:-1,H=k===0?'h1':'h2';
+  return <div className={'slide '+s.kind+(a?' on':'')} key={k} role="group" aria-roledescription="slide" aria-label={`${k+1} of ${n}`} aria-hidden={!a}>
+  {s.kind==='img'&&s.image&&<div className="hpic"><img src={cl(s.image,900)} alt="" loading={k===0?'eager':'lazy'}/></div>}
+  <div className="hcopy"><img className="seal" src="/logo-240.png" width="96" height="96" alt={k===0?"Emelia's Organic Products seal":''}/><H>{s.h}</H><p>{s.t}</p>
+   <div className="cta">{s.kind==='bottle'?<a className="btn" tabIndex={t} href={wa(`Hi! I'd like to order the ${s.p}.`)} target="_blank" rel="noreferrer">Order on WhatsApp</a>:<Cta s={s} t={t}/>}{(s.kind==='bottle'||(s.link||'/shop')!=='/shop')&&<Link className="btn ghost" tabIndex={t} to="/shop">See all products</Link>}</div></div>
+  {s.kind==='bottle'&&<div className="stage"><Bottle c={s.c}/><div className="tag"><b>{s.p}</b><span>{s.pr}</span></div></div>}</div>})}</div>
+ {n>1&&<><button className="harr prev" aria-label="Previous slide" onClick={()=>go(-1)}>‹</button><button className="harr next" aria-label="Next slide" onClick={()=>go(1)}>›</button>
+ <div className="hctl"><div className="dots">{slides.map((_,k)=><button key={k} className={k===idx?'on':''} aria-label={`Go to slide ${k+1}`} aria-current={k===idx} onClick={()=>setI(k)}/>)}</div><button className="hplay" aria-label={play?'Pause slideshow':'Play slideshow'} onClick={()=>setPlay(!play)}>{play?'❚❚':'▶'}</button></div></>}</section>}
+export function Home({site}){const prods=useCol('products');
+ return <><Hero site={site}/>
  <section className="wrap"><h2>Fresh from the kitchen table</h2><Grid items={(prods&&prods.length?prods:DEFAULTS).slice(0,4)}/><Link className="btn" to="/shop">Browse everything</Link></section></>}
 const priceOf=vs=>{const x=vs.map(v=>+v.price||0).filter(n=>n>0);return x.length?Math.min(...x):0};
 function Detail({p,onClose}){const{add}=useCart(),vs=variantsOf(p),multi=vs.length>1,[i,setI]=useState(()=>{const k=vs.findIndex(v=>+v.price>0);return k<0?0:k}),[ok,s]=useState(false),v=vs[i]||vs[0],b=Array.isArray(p.benefits)?p.benefits:[],out=p.inStock===false;
