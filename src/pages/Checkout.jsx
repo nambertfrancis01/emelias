@@ -1,6 +1,6 @@
 import {useState} from 'react';import {Link,useNavigate} from 'react-router-dom';
 import {addDoc,collection,serverTimestamp} from 'firebase/firestore';import {db} from '../firebase';
-import {wa,clp,cl,jmd,useCol} from '../config';import {useCart} from '../cart';
+import {wa,clp,cl,jmd,useCol,imgLink} from '../config';import {useCart} from '../cart';
 const PARISHES=['Kingston','St. Andrew','St. Thomas','Portland','St. Mary','St. Ann','Trelawny','St. James','Hanover','Westmoreland','St. Elizabeth','Manchester','Clarendon','St. Catherine'];
 const BLANK={name:'',phone:'',email:'',address:'',parish:'Westmoreland',notes:''};
 const FALLBACK={id:'arrange',name:'Delivery or pickup arranged on WhatsApp',cost:0,est:'We will confirm any cost with you'};
@@ -21,7 +21,7 @@ export function Checkout(){const{items,subtotal,clear}=useCart(),ship=useCol('sh
  if(ship===null)return <p className="pad">Loading…</p>;
  const act=ship.filter(s=>s.active!==false).sort((a,b)=>(+a.cost||0)-(+b.cost||0)),list=act.length?act:[FALLBACK],sh=list.find(x=>x.id===sid)||list[0],cost=+sh.cost||0,total=subtotal+cost,set=k=>e=>sF({...f,[k]:e.target.value});
  const go=async e=>{e.preventDefault();sE('');if(f.phone.replace(/\D/g,'').length<7)return sE('Please enter a valid phone number.');sB(true);
-  try{const no='EO-'+Date.now().toString(36).toUpperCase().slice(-6),base={no,items:items.map(({id,name,size,price,qty,inc})=>({id,name,size,price,qty,inc:inc||[]})),subtotal,shipping:{id:sh.id,name:sh.name,cost},total,customer:{name:f.name.trim(),phone:f.phone.trim(),email:f.email.trim(),address:f.address.trim(),parish:f.parish,notes:f.notes.trim()},status:'new'};
+  try{const no='EO-'+Date.now().toString(36).toUpperCase().slice(-6),base={no,items:items.map(({id,name,size,price,qty,inc,image})=>({id,name,size,price,qty,inc:inc||[],image:image||''})),subtotal,shipping:{id:sh.id,name:sh.name,cost},total,customer:{name:f.name.trim(),phone:f.phone.trim(),email:f.email.trim(),address:f.address.trim(),parish:f.parish,notes:f.notes.trim()},status:'new'};
    await addDoc(collection(db,'orders'),{...base,at:serverTimestamp()});
    try{localStorage.setItem('eo_last',JSON.stringify({...base,at:Date.now()}));localStorage.setItem('eo_cust',JSON.stringify(base.customer))}catch{}
    clear();nav('/order-placed')}catch{sE('Could not place your order. Check your connection and try again, or WhatsApp us.');sB(false)}};
@@ -46,10 +46,10 @@ function Bank({b,ref_}){const rows=[['Account name',b.acctName],['Account number
  return <div className="bank"><div className="bh">{b.logo&&<img src={cl(b.logo,160)} alt="" height="40"/>}<b>{b.bank}</b></div>{rows.map(([l,v])=><CopyRow key={l} l={l} v={String(v)}/>)}{b.note&&<p className="note">{b.note}</p>}<CopyBtn v={all} label="Copy all bank details"/></div>}
 export function Placed(){const banks=useCol('banks');let o=null;try{o=JSON.parse(localStorage.getItem('eo_last'))}catch{}
  if(!o)return <section className="wrap co"><h1>No recent order</h1><Link className="btn" to="/shop">Browse the shop</Link></section>;
- const bl=(banks||[]).filter(b=>b.active!==false),msg=`Hi! I placed order ${o.no} for ${jmd(o.total)}. Name: ${o.customer.name}. Sending my payment proof now.`;
+ const bl=(banks||[]).filter(b=>b.active!==false),msg=[`Hi! I placed order ${o.no}.`,'',`Name: ${o.customer.name}`,`Phone: ${o.customer.phone}`,`Address: ${o.customer.address}, ${o.customer.parish}`,o.customer.notes?`Notes: ${o.customer.notes}`:'','','Items:',...o.items.map((x,n)=>[`${n+1}. ${x.qty} × ${x.name}${x.size?' ('+x.size+')':''} - ${jmd(x.qty*x.price)}`,x.inc?.length?`   Includes: ${x.inc.join(' + ')}`:'',imgLink(x.image)?`   ${imgLink(x.image)}`:''].filter(Boolean).join('\n')),'',`Shipping: ${o.shipping.name} - ${o.shipping.cost?jmd(o.shipping.cost):'Free'}`,`Total: ${jmd(o.total)}`,'','I am sending my payment proof now.'].filter((x,n,a)=>!(x===''&&(n===0||a[n-1]===''))).join('\n');
  return <section className="wrap co"><h1>Order {o.no} received ✓</h1><p>Thank you, {o.customer.name}! Pay by bank transfer, then send us the proof so we can ship your order.</p>
  <div className="pay"><h2>Pay by bank transfer</h2><CopyRow l="Amount to pay" v={Number(o.total).toFixed(2)} show={jmd(o.total)}/><CopyRow l="Reference (put this in the transfer note)" v={o.no}/>
  {banks===null?<p>Loading bank details…</p>:bl.length?bl.map(b=><Bank key={b.id} b={b}/>):<p>We will send the bank details to you on WhatsApp.</p>}</div>
- <a className="btn" href={wa(msg)} target="_blank" rel="noreferrer">Send payment proof on WhatsApp</a>
+ <a className="btn" href={wa(msg)} target="_blank" rel="noreferrer">Send order &amp; payment proof on WhatsApp</a>
  <div className="sumbox">{o.items.map(x=><div key={x.id}><span>{x.qty} × {x.name} <small>{x.size}</small></span><b>{jmd(x.qty*x.price)}</b></div>)}<div><span>Shipping ({o.shipping.name})</span><b>{o.shipping.cost?jmd(o.shipping.cost):'Free'}</b></div><div className="gt"><span>Total</span><b>{jmd(o.total)}</b></div></div>
  <p className="note">Delivering to {o.customer.address}, {o.customer.parish}.</p><Link className="btn ghost" to="/shop">Continue shopping</Link></section>}

@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {onAuthStateChanged,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,sendPasswordResetEmail,setPersistence,browserLocalPersistence,browserSessionPersistence,signOut,createUserWithEmailAndPassword,getAuth} from 'firebase/auth';
 import {doc,getDoc,setDoc,addDoc,deleteDoc,updateDoc,collection,serverTimestamp} from 'firebase/firestore';import {initializeApp,getApps,getApp} from 'firebase/app';
-import {auth,db,cfg} from '../firebase';import {OWNERS,B,useCol,upload,jmd,cl,parseList,variantsOf,BANK_PRESETS,SHIP_PRESETS} from '../config';import {SEASONS} from '../seasons';
+import {auth,db,cfg} from '../firebase';import {OWNERS,B,useCol,upload,jmd,cl,parseList,variantsOf,BANK_PRESETS,SHIP_PRESETS,imgLink} from '../config';import {SEASONS} from '../seasons';
 function Login(){const[e,sE]=useState(''),[p,sP]=useState(''),[show,sS]=useState(false),[rem,sR]=useState(true),[msg,sM]=useState('');
  const go=async f=>{sM('');try{await setPersistence(auth,rem?browserLocalPersistence:browserSessionPersistence);await f()}catch(x){sM(x.code?.replace('auth/','').replace(/-/g,' ')||'Sign in failed')}};
  return <div className="login"><form onSubmit={ev=>{ev.preventDefault();go(()=>signInWithEmailAndPassword(auth,e,p))}}><a href="/" className="back">← Back to site</a><img src="/logo-120.png" width="72" height="72" alt=""/><h1>Staff sign in</h1>
@@ -67,7 +67,7 @@ function Orders(){const L=useCol('orders'),[o,sO]=useState(null);
  {S.map(v=><div className="ord" key={v.id}><button className="oh" onClick={()=>sO(o===v.id?null:v.id)}><span><b>{v.no}</b> {v.customer?.name}<small>{v.at?.seconds?new Date(v.at.seconds*1000).toLocaleString():''}</small></span><span><b>{jmd(v.total)}</b><em className={'st '+v.status}>{v.status}</em></span></button>
  {o===v.id&&<div className="od"><p><a href={'tel:'+v.customer?.phone}>{v.customer?.phone}</a> · <a href={'https://wa.me/'+ph(v.customer?.phone)} target="_blank" rel="noreferrer">WhatsApp</a>{v.customer?.email&&<> · {v.customer.email}</>}</p>
   <p>{v.customer?.address}, {v.customer?.parish}</p>{v.customer?.notes&&<p><i>Note: {v.customer.notes}</i></p>}
-  {v.items?.map((x,i)=><div className="ol" key={i}><span>{x.qty} × {x.name} <small>{x.size}</small>{x.inc?.length>0&&<small> Includes: {x.inc.join(' + ')}</small>}</span><b>{jmd(x.qty*x.price)}</b></div>)}
+  {v.items?.map((x,i)=><div className="ol" key={i}><span>{x.qty} × {x.name} <small>{x.size}</small>{x.inc?.length>0&&<small> Includes: {x.inc.join(' + ')}</small>}{imgLink(x.image)&&<> <a href={imgLink(x.image)} target="_blank" rel="noreferrer">photo</a></>}</span><b>{jmd(x.qty*x.price)}</b></div>)}
   <div className="ol"><span>Shipping: {v.shipping?.name}</span><b>{jmd(v.shipping?.cost)}</b></div><div className="ol gt"><span>Total</span><b>{jmd(v.total)}</b></div>
   <div className="stb">{STAT.map(s=><button key={s} className={v.status===s?'on':''} onClick={()=>set(v,s)}>{s}</button>)}</div>
   <p className="note">Marking an order paid adds it to Books as income.</p><button className="lnk" onClick={()=>confirm('Delete this order?')&&deleteDoc(doc(db,'orders',v.id))}>Delete order</button></div>}</div>)}</>}

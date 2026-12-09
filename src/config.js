@@ -8,6 +8,7 @@ export const cl=(u,w=600)=>u&&u.includes('/upload/')?u.replace('/upload/',`/uplo
 export const clp=(u,w=500)=>u&&u.includes('/upload/')?u.replace('/upload/',`/upload/f_auto,q_auto,w_${w},ar_3:4,c_fill,g_auto/`):u;
 export const parseList=t=>{const s=String(t||'').replace(/\r/g,'');let parts=s.split('\n');if(parts.filter(x=>x.trim()).length<=1)parts=s.split(/[;•·●▪◦|]|,(?=\s)/);const seen=new Set();
  return parts.map(x=>x.replace(/^\s*(?:[-–—*•·●▪◦✓✔☑►▶→>]+|\p{Extended_Pictographic}\uFE0F?|\(?\d{1,2}[.)]|[a-z][.)])\s*/iu,'').trim()).filter(x=>{const k=x.toLowerCase();if(!x||seen.has(k))return false;seen.add(k);return true}).slice(0,30)};
+export const imgLink=u=>u&&/^https?:\/\//.test(u)?(u.includes('/upload/')?u.replace('/upload/','/upload/f_jpg,q_auto,w_800,c_limit/'):u):'';
 export const variantsOf=p=>Array.isArray(p.variants)&&p.variants.length?p.variants:[{size:p.size||'',price:+p.price||0}];
 export const vId=(p,v,n)=>n>1?`${p.id}|${v.size}`:p.id;
 export const BANK_PRESETS=[['JN Bank','jn'],['Scotiabank','scotiabank'],['NCB','ncb'],['JMMB Bank','jmmb'],['JMMB Bank (stacked logo)','jmmb-stacked','JMMB Bank'],['First Global Bank','first-global'],['CIBC','cibc'],['Sagicor Bank','sagicor'],['BPay by Barita','bpay-barita']].map(([label,f,n])=>({label,logo:`/logos/${f}.png`,fill:{bank:n||label}}));
