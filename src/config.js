@@ -15,6 +15,8 @@ export const BANK_PRESETS=[['JN Bank','jn'],['Scotiabank','scotiabank'],['NCB','
 export const SHIP_PRESETS=[['Knutsford Express','knutsford'],['Zip Mail','zipmail']].map(([label,f])=>({label,logo:`/logos/${f}.png`,fill:{name:label}}));
 export async function upload(file){const f=new FormData();f.append('file',file);f.append('upload_preset',PRESET);
  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`,{method:'POST',body:f});const d=await r.json();if(!d.secure_url)throw new Error('Upload failed');return d.secure_url;}
+export const logoOf=(site,s,w=120)=>{const u=(s&&site?.seasonLogos?.[s.id])||site?.logo;if(u)return u.includes('/upload/')?u.replace('/upload/',`/upload/f_auto,q_auto,w_${w*2},c_limit/`):u;return w>130?'/logo-240.png':'/logo-120.png'};
+export const isCustomLogo=(site,s)=>!!((s&&site?.seasonLogos?.[s.id])||site?.logo);
 export const jmd=n=>'J$'+Number(n||0).toLocaleString();
 export function useCol(name){const[l,s]=useState(null);useEffect(()=>onSnapshot(query(collection(db,name)),q=>s(q.docs.map(d=>({id:d.id,...d.data()}))),()=>s([])),[name]);return l;}
 export function useSite(){const[s,set]=useState({});useEffect(()=>onSnapshot(doc(db,'settings','site'),d=>set(d.data()||{}),()=>{}),[]);return s;}

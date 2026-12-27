@@ -1,6 +1,6 @@
 import {useState} from 'react';import {Link,useNavigate} from 'react-router-dom';
 import {addDoc,collection,serverTimestamp} from 'firebase/firestore';import {db} from '../firebase';
-import {wa,clp,cl,jmd,useCol,imgLink} from '../config';import {useCart} from '../cart';
+import {wa,clp,cl,jmd,useCol,imgLink} from '../config';import {useCart} from '../cart';import {Price,useRate,usdStr} from '../money';
 const PARISHES=['Kingston','St. Andrew','St. Thomas','Portland','St. Mary','St. Ann','Trelawny','St. James','Hanover','Westmoreland','St. Elizabeth','Manchester','Clarendon','St. Catherine'];
 const BLANK={name:'',phone:'',email:'',address:'',parish:'Westmoreland',notes:''};
 const FALLBACK={id:'arrange',name:'Delivery or pickup arranged on WhatsApp',cost:0,est:'We will confirm any cost with you'};
@@ -11,9 +11,9 @@ const Thumb=({p})=><div className="th">{p.image?<img src={clp(p.image,120)} alt=
 export function Cart(){const{items,setQty,subtotal}=useCart();
  if(!items.length)return <section className="wrap co"><h1>Your cart</h1><p>Your cart is empty.</p><Link className="btn" to="/shop">Browse the shop</Link></section>;
  return <section className="wrap co"><h1>Your cart</h1>
- {items.map(x=><div className="ci" key={x.id}><Thumb p={x}/><div className="cm"><b>{x.name}</b><small>{x.size}</small>{x.inc?.length>0&&<small>Includes: {x.inc.join(' + ')}</small>}<span>{jmd(x.price)}</span></div>
+ {items.map(x=><div className="ci" key={x.id}><Thumb p={x}/><div className="cm"><b>{x.name}</b><small>{x.size}</small>{x.inc?.length>0&&<small>Includes: {x.inc.join(' + ')}</small>}<span><Price n={x.price}/></span></div>
   <div className="qty"><button aria-label="Less" onClick={()=>setQty(x.id,x.qty-1)}>−</button><b>{x.qty}</b><button aria-label="More" onClick={()=>setQty(x.id,x.qty+1)}>+</button></div></div>)}
- <div className="tot"><span>Subtotal</span><b>{jmd(subtotal)}</b></div><p className="note">Shipping is added at checkout.</p>
+ <div className="tot"><span>Subtotal</span><b><Price n={subtotal}/></b></div><p className="note">Shipping is added at checkout.</p>
  <div className="cta"><Link className="btn" to="/checkout">Checkout</Link><Link className="btn ghost" to="/shop">Keep shopping</Link></div></section>}
 export function Checkout(){const{items,subtotal,clear}=useCart(),ship=useCol('shipping'),nav=useNavigate(),
  [f,sF]=useState(()=>{try{return{...BLANK,...JSON.parse(localStorage.getItem('eo_cust'))}}catch{return BLANK}}),[sid,sS]=useState(null),[busy,sB]=useState(false),[err,sE]=useState('');
@@ -35,21 +35,21 @@ export function Checkout(){const{items,subtotal,clear}=useCart(),ship=useCol('sh
  <label className="fld">Notes (optional)<textarea rows="2" value={f.notes} onChange={set('notes')}/></label>
  <h2>2. Shipping</h2>
  <div className="ships">{list.map(s=><label key={s.id} className={'ship'+(s.id===sh.id?' on':'')}><input type="radio" name="ship" checked={s.id===sh.id} onChange={()=>sS(s.id)}/>
-  {s.logo&&<img src={cl(s.logo,120)} alt="" height="36"/>}<span><b>{s.name}</b><small>{[s.est,s.note].filter(Boolean).join(' · ')}</small></span><em>{+s.cost?jmd(s.cost):'Free'}</em></label>)}</div>
+  {s.logo&&<img src={cl(s.logo,120)} alt="" height="36"/>}<span><b>{s.name}</b><small>{[s.est,s.note].filter(Boolean).join(' · ')}</small></span><em>{+s.cost?<Price n={s.cost}/>:'Free'}</em></label>)}</div>
  <h2>3. Summary</h2>
- <div className="sumbox">{items.map(x=><div key={x.id}><span>{x.qty} × {x.name} <small>{x.size}</small></span><b>{jmd(x.qty*x.price)}</b></div>)}
-  <div><span>Subtotal</span><b>{jmd(subtotal)}</b></div><div><span>Shipping ({sh.name})</span><b>{cost?jmd(cost):'Free'}</b></div><div className="gt"><span>Total</span><b>{jmd(total)}</b></div></div>
+ <div className="sumbox">{items.map(x=><div key={x.id}><span>{x.qty} × {x.name} <small>{x.size}</small></span><b><Price n={x.qty*x.price}/></b></div>)}
+  <div><span>Subtotal</span><b><Price n={subtotal}/></b></div><div><span>Shipping ({sh.name})</span><b>{cost?<Price n={cost}/>:'Free'}</b></div><div className="gt"><span>Total</span><b><Price n={total}/></b></div></div>
  <p className="note">You pay by bank transfer. The bank details appear after you place the order.</p>
  {err&&<p className="err">{err}</p>}<button className="btn" disabled={busy}>{busy?'Placing order…':'Place order · '+jmd(total)}</button></form></section>}
 function Bank({b,ref_}){const rows=[['Account name',b.acctName],['Account number',b.acctNo],['Account type',b.acctType],['Branch',b.branch],['Branch / transit no.',b.transit]].filter(r=>r[1]);
  const all=[b.bank,...rows.map(r=>r[0]+': '+r[1])].join('\n');
  return <div className="bank"><div className="bh">{b.logo&&<img src={cl(b.logo,160)} alt="" height="40"/>}<b>{b.bank}</b></div>{rows.map(([l,v])=><CopyRow key={l} l={l} v={String(v)}/>)}{b.note&&<p className="note">{b.note}</p>}<CopyBtn v={all} label="Copy all bank details"/></div>}
-export function Placed(){const banks=useCol('banks');let o=null;try{o=JSON.parse(localStorage.getItem('eo_last'))}catch{}
+export function Placed(){const banks=useCol('banks'),rate=useRate();let o=null;try{o=JSON.parse(localStorage.getItem('eo_last'))}catch{}
  if(!o)return <section className="wrap co"><h1>No recent order</h1><Link className="btn" to="/shop">Browse the shop</Link></section>;
- const bl=(banks||[]).filter(b=>b.active!==false),msg=[`Hi! I placed order ${o.no}.`,'',`Name: ${o.customer.name}`,`Phone: ${o.customer.phone}`,`Address: ${o.customer.address}, ${o.customer.parish}`,o.customer.notes?`Notes: ${o.customer.notes}`:'','','Items:',...o.items.map((x,n)=>[`${n+1}. ${x.qty} × ${x.name}${x.size?' ('+x.size+')':''} - ${jmd(x.qty*x.price)}`,x.inc?.length?`   Includes: ${x.inc.join(' + ')}`:'',imgLink(x.image)?`   ${imgLink(x.image)}`:''].filter(Boolean).join('\n')),'',`Shipping: ${o.shipping.name} - ${o.shipping.cost?jmd(o.shipping.cost):'Free'}`,`Total: ${jmd(o.total)}`,'','I am sending my payment proof now.'].filter((x,n,a)=>!(x===''&&(n===0||a[n-1]===''))).join('\n');
+ const bl=(banks||[]).filter(b=>b.active!==false),msg=[`Hi! I placed order ${o.no}.`,'',`Name: ${o.customer.name}`,`Phone: ${o.customer.phone}`,`Address: ${o.customer.address}, ${o.customer.parish}`,o.customer.notes?`Notes: ${o.customer.notes}`:'','','Items:',...o.items.map((x,n)=>[`${n+1}. ${x.qty} × ${x.name}${x.size?' ('+x.size+')':''} - ${jmd(x.qty*x.price)}`,x.inc?.length?`   Includes: ${x.inc.join(' + ')}`:'',imgLink(x.image)?`   ${imgLink(x.image)}`:''].filter(Boolean).join('\n')),'',`Shipping: ${o.shipping.name} - ${o.shipping.cost?jmd(o.shipping.cost):'Free'}`,`Total: ${jmd(o.total)}${usdStr(o.total,rate)?' (about '+usdStr(o.total,rate)+')':''}`,'','I am sending my payment proof now.'].filter((x,n,a)=>!(x===''&&(n===0||a[n-1]===''))).join('\n');
  return <section className="wrap co"><h1>Order {o.no} received ✓</h1><p>Thank you, {o.customer.name}! Pay by bank transfer, then send us the proof so we can ship your order.</p>
- <div className="pay"><h2>Pay by bank transfer</h2><CopyRow l="Amount to pay" v={Number(o.total).toFixed(2)} show={jmd(o.total)}/><CopyRow l="Reference (put this in the transfer note)" v={o.no}/>
+ <div className="pay"><h2>Pay by bank transfer</h2><CopyRow l="Amount to pay" v={Number(o.total).toFixed(2)} show={jmd(o.total)}/>{usdStr(o.total,rate)&&<p className="note">That is about {usdStr(o.total,rate)} at today's rate. Please transfer the J$ amount.</p>}<CopyRow l="Reference (put this in the transfer note)" v={o.no}/>
  {banks===null?<p>Loading bank details…</p>:bl.length?bl.map(b=><Bank key={b.id} b={b}/>):<p>We will send the bank details to you on WhatsApp.</p>}</div>
  <a className="btn" href={wa(msg)} target="_blank" rel="noreferrer">Send order &amp; payment proof on WhatsApp</a>
- <div className="sumbox">{o.items.map(x=><div key={x.id}><span>{x.qty} × {x.name} <small>{x.size}</small></span><b>{jmd(x.qty*x.price)}</b></div>)}<div><span>Shipping ({o.shipping.name})</span><b>{o.shipping.cost?jmd(o.shipping.cost):'Free'}</b></div><div className="gt"><span>Total</span><b>{jmd(o.total)}</b></div></div>
+ <div className="sumbox">{o.items.map(x=><div key={x.id}><span>{x.qty} × {x.name} <small>{x.size}</small></span><b><Price n={x.qty*x.price}/></b></div>)}<div><span>Shipping ({o.shipping.name})</span><b>{o.shipping.cost?<Price n={o.shipping.cost}/>:'Free'}</b></div><div className="gt"><span>Total</span><b><Price n={o.total}/></b></div></div>
  <p className="note">Delivering to {o.customer.address}, {o.customer.parish}.</p><Link className="btn ghost" to="/shop">Continue shopping</Link></section>}
