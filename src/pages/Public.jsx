@@ -6,22 +6,25 @@ const F=[{k:'Hair',h:'Grow it back, naturally.',p:'Ayurvedic Hair Tonic',pr:'Fro
 {k:'Relief',h:'Ease it. Rub it. Move.',p:'Fusion Pain Relief Rub',pr:'J$1,500',c:'#b02a1a',t:'Ginger, mint and pepper for tired muscles and joints.'}];
 const Cta=({s,t})=>{const l=s.link||'/shop',x=/^https?:\/\//.test(l);return x?<a className="btn" tabIndex={t} href={l} target="_blank" rel="noreferrer">{s.btn||'Shop now'}</a>:<Link className="btn" tabIndex={t} to={l.startsWith('/')?l:'/'+l}>{s.btn||'Shop now'}</Link>};
 function Hero({site}){const m=site.heroMobile,d=site.heroDesktop,custom=Array.isArray(site.heroSlides)?site.heroSlides.filter(x=>x&&(x.h||x.image)):[],
- slides=custom.length?custom.map(x=>({...x,kind:'img'})):F.map(f=>({kind:'bottle',h:f.h,t:f.t,c:f.c,p:f.p,pr:f.pr})),n=slides.length,[i,setI]=useState(0),[play,setPlay]=useState(true),[hov,setHov]=useState(false),tx=useRef(null),idx=Math.min(i,n-1),go=k=>setI((idx+k+n)%n),[hdr,setHdr]=useState(62);
+ slides=custom.length?custom.map(x=>({...x,kind:'img'})):F.map(f=>({kind:'bottle',h:f.h,t:f.t,c:f.c,p:f.p,pr:f.pr})),n=slides.length,[pos,setPos]=useState(0),[snap,setSnap]=useState(false),[play,setPlay]=useState(true),[hov,setHov]=useState(false),tx=useRef(null),idx=((pos%n)+n)%n,go=k=>setPos(q=>Math.max(-1,Math.min(n,q+k))),[hdr,setHdr]=useState(62),
+ jump=()=>{if(n>1&&(pos>=n||pos<0)){setSnap(true);setPos(pos>=n?0:n-1)}},ext=n>1?[slides[n-1],...slides,slides[0]]:slides;
  useLayoutEffect(()=>{const q=['.ribbon','.nav'],set=()=>setHdr(q.reduce((a,s)=>{const e=document.querySelector(s);return a+(e?e.offsetHeight:0)},0)||62);set();window.addEventListener('resize',set);const ro=window.ResizeObserver?new ResizeObserver(set):null;q.forEach(s=>{const e=document.querySelector(s);if(e&&ro)ro.observe(e)});return()=>{window.removeEventListener('resize',set);if(ro)ro.disconnect()}},[]);
- useEffect(()=>{if(n<2||!play||hov)return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const id=setInterval(()=>setI(x=>(x+1)%n),6500);return()=>clearInterval(id)},[n,play,hov]);
+ useEffect(()=>{if(n<2||!play||hov)return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const id=setInterval(()=>setPos(q=>Math.min(q+1,n)),6500);return()=>clearInterval(id)},[n,play,hov]);
+ useEffect(()=>{if(!snap)return;const id=requestAnimationFrame(()=>requestAnimationFrame(()=>setSnap(false)));return()=>cancelAnimationFrame(id)},[snap]);
+ useEffect(()=>{if(pos<n&&pos>=0)return;const id=setTimeout(jump,800);return()=>clearTimeout(id)},[pos,n]);
  return <section className="hero" aria-roledescription="carousel" aria-label="Featured" style={{'--tone':slides[idx].c||'#1f7a3a','--hdr':hdr+'px'}} onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
   onTouchStart={e=>{tx.current=e.touches[0].clientX}} onTouchEnd={e=>{if(tx.current==null)return;const dx=e.changedTouches[0].clientX-tx.current;tx.current=null;if(Math.abs(dx)>50)go(dx<0?1:-1)}}
   onKeyDown={e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)}}>
  {(m||d)&&<picture className="hbg"><source media="(min-width:768px)" srcSet={d&&cl(d,1800)}/><img src={cl(m||d,800)} alt=""/></picture>}
  <div className="leaf l1"/><div className="leaf l2"/><div className="leaf l3"/>
- <div className="track" style={{transform:`translateX(-${idx*100}%)`}}>{slides.map((s,k)=>{const a=k===idx,t=a?0:-1,H=k===0?'h1':'h2';
-  return <div className={'slide '+s.kind+(a?' on':'')} key={k} role="group" aria-roledescription="slide" aria-label={`${k+1} of ${n}`} aria-hidden={!a}>
+ <div className="track" style={{transform:`translateX(-${(pos+(n>1?1:0))*100}%)`,transition:snap?'none':undefined}} onTransitionEnd={e=>{if(e.target===e.currentTarget)jump()}}>{ext.map((s,e)=>{const q=n>1?e-1:e,k=((q%n)+n)%n,clone=q<0||q>=n,a=q===pos,t=a?0:-1,H=k===0&&!clone?'h1':'h2';
+  return <div className={'slide '+s.kind+(a?' on':'')} key={e} role="group" aria-roledescription="slide" aria-label={`${k+1} of ${n}`} aria-hidden={!a}>
   {s.kind==='img'&&s.image&&<div className="hpic"><img src={cl(s.image,900)} alt="" loading={k===0?'eager':'lazy'}/></div>}
-  <div className="hcopy"><img className={'seal'+(isCustomLogo(site,pick(site.season))?' cl':'')} src={logoOf(site,pick(site.season),240)} width="96" height="96" alt={k===0?"Emelia's Organic Products seal":''}/><H>{s.h}</H><p>{s.t}</p>
+  <div className="hcopy"><img className={'seal'+(isCustomLogo(site,pick(site.season))?' cl':'')} src={logoOf(site,pick(site.season),240)} width="96" height="96" alt={k===0&&!clone?"Emelia's Organic Products seal":''}/><H>{s.h}</H><p>{s.t}</p>
    <div className="cta">{s.kind==='bottle'?<a className="btn" tabIndex={t} href={wa(`Hi! I'd like to order the ${s.p}.`)} target="_blank" rel="noreferrer">Order on WhatsApp</a>:<Cta s={s} t={t}/>}{(s.kind==='bottle'||(s.link||'/shop')!=='/shop')&&<Link className="btn ghost" tabIndex={t} to="/shop">See all products</Link>}</div></div>
   {s.kind==='bottle'&&<div className="stage"><Bottle c={s.c}/><div className="tag"><b>{s.p}</b><span>{s.pr}</span></div></div>}</div>})}</div>
  {n>1&&<><button className="harr prev" aria-label="Previous slide" onClick={()=>go(-1)}>‹</button><button className="harr next" aria-label="Next slide" onClick={()=>go(1)}>›</button>
- <div className="hctl"><div className="dots">{slides.map((_,k)=><button key={k} className={k===idx?'on':''} aria-label={`Go to slide ${k+1}`} aria-current={k===idx} onClick={()=>setI(k)}/>)}</div><button className="hplay" aria-label={play?'Pause slideshow':'Play slideshow'} onClick={()=>setPlay(!play)}>{play?'❚❚':'▶'}</button></div></>}</section>}
+ <div className="hctl"><div className="dots">{slides.map((_,k)=><button key={k} className={k===idx?'on':''} aria-label={`Go to slide ${k+1}`} aria-current={k===idx} onClick={()=>setPos(k)}/>)}</div><button className="hplay" aria-label={play?'Pause slideshow':'Play slideshow'} onClick={()=>setPlay(!play)}>{play?'❚❚':'▶'}</button></div></>}</section>}
 export function Home({site}){const prods=useCol('products');
  return <><Hero site={site}/>
  <section className="wrap"><h2>Fresh from the kitchen table</h2><Grid items={(prods&&prods.length?prods:DEFAULTS).slice(0,4)}/><Link className="btn" to="/shop">Browse everything</Link></section></>}
