@@ -2,7 +2,17 @@ import {useEffect,useState} from 'react';import {collection,doc,onSnapshot,query
 export const OWNERS=['xtaticbizadmin@gmail.com','emeliafraser2020@gmail.com'];
 export const B={name:"Emelia's Organic Products",phone:'876-394-0066',phone2:'876-370-7017',wa:'18763940066',email:'emeliafraser2020@gmail.com',
  ig:'https://instagram.com/emeliasorganicproducts2020',fb:'https://facebook.com/search/top?q=Emelia%20Organic',tt:'https://tiktok.com/@emelias_20',loc:'Westmoreland, Jamaica'};
-export const wa=(t)=>`https://wa.me/${B.wa}?text=${encodeURIComponent(t)}`;
+export const normPhone=n=>{const d=String(n||'').replace(/\D/g,'');return d.length===10?'1'+d:d};
+export const waTo=(n,t)=>`https://wa.me/${normPhone(n)}?text=${encodeURIComponent(t)}`;
+let WA=B.wa,WAD=B.phone,SITE=null;
+export const setWa=n=>{const d=normPhone(n);if(d){WA=d;WAD=String(n)}};export const waDisplay=()=>WAD;
+export const wa=(t)=>waTo(WA,t);
+export const SOCIAL_KINDS=[['instagram','Instagram'],['facebook','Facebook'],['tiktok','TikTok'],['x','X (Twitter)']];
+export const SOCIAL_SHORT={instagram:'IG',facebook:'FB',tiktok:'TT',x:'X'};
+export const socialUrl=(k,v)=>{v=String(v||'').trim();if(!v)return '#';if(/^https?:\/\//i.test(v))return v;if(/^[\w-]+(\.[\w-]+)+\//.test(v)||/^www\./i.test(v))return 'https://'+v;const h=v.replace(/^@/,'');return({instagram:'https://instagram.com/',facebook:'https://facebook.com/',tiktok:'https://tiktok.com/@',x:'https://x.com/'}[k]||'https://')+h};
+export const contactsOf=site=>{const c=site?.contacts;if(c&&typeof c==='object')return{whatsapp:c.whatsapp||[],phones:c.phones||[],addresses:c.addresses||[],socials:c.socials||[]};
+ return{whatsapp:[{label:'',number:B.phone}],phones:[{label:'Main line',number:B.phone},{label:'Second line',number:B.phone2}],addresses:[{label:'Location',text:B.loc}],socials:[{kind:'instagram',url:B.ig,label:''},{kind:'facebook',url:B.fb,label:''},{kind:'tiktok',url:B.tt,label:''}]}};
+export const setSiteRef=s=>{SITE=s};export const curContacts=()=>contactsOf(SITE);
 const CLOUD='fbcrx643',PRESET='emeliasorganics';
 export const cl=(u,w=600)=>u&&u.includes('/upload/')?u.replace('/upload/',`/upload/f_auto,q_auto,w_${w},c_limit/`):u;
 export const clp=(u,w=500)=>u&&u.includes('/upload/')?u.replace('/upload/',`/upload/f_auto,q_auto,w_${w},ar_3:4,c_fill,g_auto/`):u;

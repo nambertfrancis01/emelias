@@ -41,7 +41,7 @@ export function Checkout(){const{items,subtotal,clear}=useCart(),ship=useCol('sh
   <div><span>Subtotal</span><b><Price n={subtotal}/></b></div><div><span>Shipping ({sh.name})</span><b>{cost?<Price n={cost}/>:'Free'}</b></div><div className="gt"><span>Total</span><b><Price n={total}/></b></div></div>
  <p className="note">You pay by bank transfer. The bank details appear after you place the order.</p>
  {err&&<p className="err">{err}</p>}<button className="btn" disabled={busy}>{busy?'Placing order…':'Place order · '+jmd(total)}</button></form></section>}
-function Bank({b,ref_}){const rows=[['Account name',b.acctName],['Account number',b.acctNo],['Account type',b.acctType],['Branch',b.branch],['Branch / transit no.',b.transit]].filter(r=>r[1]);
+function Bank({b,ref_}){const rows=(b.kind==='wallet'?[['Username',b.username],['Full name',b.fullName],['Email',b.email]]:[['Account name',b.acctName],['Account number',b.acctNo],['Account type',b.acctType],['Branch',b.branch],['Branch / transit no.',b.transit]]).filter(r=>r[1]);
  const all=[b.bank,...rows.map(r=>r[0]+': '+r[1])].join('\n');
  return <div className="bank"><div className="bh">{b.logo&&<img src={cl(b.logo,160)} alt="" height="40"/>}<b>{b.bank}</b></div>{rows.map(([l,v])=><CopyRow key={l} l={l} v={String(v)}/>)}{b.note&&<p className="note">{b.note}</p>}<CopyBtn v={all} label="Copy all bank details"/></div>}
 export function Placed(){const banks=useCol('banks'),rate=useRate();let o=null;try{o=JSON.parse(localStorage.getItem('eo_last'))}catch{}
