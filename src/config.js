@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';import {collection,doc,onSnapshot,query} from 'firebase/firestore';import {db} from './firebase';
+import {useEffect,useMemo,useState} from 'react';import {collection,doc,onSnapshot,query} from 'firebase/firestore';import {db} from './firebase';
 export const OWNERS=['xtaticbizadmin@gmail.com','emeliafraser2020@gmail.com'];
 export const B={name:"Emelia's Organic Products",phone:'876-394-0066',phone2:'876-370-7017',wa:'18763940066',email:'emeliafraser2020@gmail.com',
  ig:'https://instagram.com/emeliasorganicproducts2020',fb:'https://facebook.com/search/top?q=Emelia%20Organic',tt:'https://tiktok.com/@emelias_20',loc:'Westmoreland, Jamaica'};
@@ -28,8 +28,11 @@ export async function upload(file){const f=new FormData();f.append('file',file);
 export const logoOf=(site,s,w=120)=>{const u=(s&&site?.seasonLogos?.[s.id])||site?.logo;if(u)return u.includes('/upload/')?u.replace('/upload/',`/upload/f_auto,q_auto,w_${w*2},c_limit/`):u;return w>130?'/logo-240.png':'/logo-120.png'};
 export const isCustomLogo=(site,s)=>!!((s&&site?.seasonLogos?.[s.id])||site?.logo);
 export const jmd=n=>'J$'+Number(n||0).toLocaleString();
-export function useCol(name){const[l,s]=useState(null);useEffect(()=>onSnapshot(query(collection(db,name)),q=>s(q.docs.map(d=>({id:d.id,...d.data()}))),()=>s([])),[name]);return l;}
-export function useSite(){const[s,set]=useState({});useEffect(()=>onSnapshot(doc(db,'settings','site'),d=>set(d.data()||{}),()=>{}),[]);return s;}
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+export function useCol(name){const ca=name==='products'?'eo_c_products':null,[l,s]=useState(()=>ca?rd(ca):null);useEffect(()=>onSnapshot(query(collection(db,name)),q=>{const v=q.docs.map(d=>({id:d.id,...d.data()}));if(ca)wr(ca,v);s(v)},()=>s(x=>x||[])),[name]);return l;}
+export function useSite(){const[st,set]=useState(()=>{const c=rd('eo_site');return{d:c||{},r:!!c}});useEffect(()=>{const t=setTimeout(()=>set(x=>x.r?x:{...x,r:true}),4000),u=onSnapshot(doc(db,'settings','site'),d=>{const v=d.data()||{};wr('eo_site',v);set({d:v,r:true})},()=>set(x=>({...x,r:true})));return()=>{clearTimeout(t);u()}},[]);return useMemo(()=>({...st.d,_ready:st.r}),[st]);}
+export const FX=[['USD','US$','US dollar'],['CAD','CA$','Canadian dollar'],['GBP','£','British pound'],['EUR','€','Euro']];
+export const fxOf=site=>{const out=[];FX.forEach(([code,sym])=>{const e=site?.fx?.[code];let on,rate;if(e){on=e.on;rate=+e.rate}else if(code==='USD'){on=!!site?.showUsd;rate=+site?.usdRate}if(on&&rate>0)out.push({code,sym,rate})});return out};
 export const DEFAULTS=[
 {id:'d1',name:'Ayurvedic Hair Tonic',size:'2oz (60ml)',price:1600,cat:'Hair',desc:'Promotes growth, prevents loss, nourishes the scalp.',tone:'#1f7a3a'},
 {id:'d2',name:'Ayurvedic Hair Tonic',size:'4oz (120ml)',price:3200,cat:'Hair',desc:'The bigger bottle for the full growth journey.',tone:'#1f7a3a'},
