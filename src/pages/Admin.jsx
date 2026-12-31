@@ -116,14 +116,14 @@ function Logos({site,only}){const[b,sB]=useState(''),ref=doc(db,'settings','site
  return <div className="panel"><h3>{only?'Main logo':'Logos'}</h3><p className="note">{only&&'This is the logo shown across the site when no season logo is active. '}Upload a transparent PNG, square if you can. During a season the season logo replaces the main logo across the site (header, footer and home hero), then the main logo comes back by itself when the season ends.</p>
  <Row k="main" name="Main logo" src={logoOf(site,null,80)} has={!!site.logo}/>
  {!only&&SEASONS.map(s=><Row key={s.id} k={s.id} name={s.name} src={map[s.id]?cl(map[s.id],160):''} has={!!map[s.id]} live={now?.id===s.id} sub={s.bits[0]}/>)}</div>}
-const BLANKS={whatsapp:{label:'',number:''},phones:{label:'',number:''},addresses:{label:'',text:''},socials:{kind:'instagram',url:'',label:''}};
+const BLANKS={whatsapp:{label:'',number:''},phones:{label:'',number:''},emails:{label:'',email:''},addresses:{label:'',text:''},socials:{kind:'instagram',url:'',label:''}};
 function Contact({site}){const[c,sC]=useState(null),v=c??contactsOf(site),
  up=(k,i,p)=>sC({...v,[k]:v[k].map((x,j)=>j===i?{...x,...p}:x)}),add=k=>sC({...v,[k]:[...v[k],{...BLANKS[k]}]}),del=(k,i)=>sC({...v,[k]:v[k].filter((_,j)=>j!==i)}),
  save=()=>{const num=x=>normPhone(x.number).length>=7,t=s=>String(s||'').trim(),
   wa=v.whatsapp.filter(num).map(x=>({label:t(x.label),number:t(x.number)})),ph=v.phones.filter(num).map(x=>({label:t(x.label),number:t(x.number)})),
-  ad=v.addresses.filter(x=>t(x.text)).map(x=>({label:t(x.label),text:t(x.text)})),so=v.socials.filter(x=>t(x.url)).map(x=>({kind:x.kind||'instagram',url:t(x.url),label:t(x.label)}));
+  em=v.emails.filter(x=>/^\S+@\S+\.\S+$/.test(t(x.email))).map(x=>({label:t(x.label),email:t(x.email)})),ad=v.addresses.filter(x=>t(x.text)).map(x=>({label:t(x.label),text:t(x.text)})),so=v.socials.filter(x=>t(x.url)).map(x=>({kind:x.kind||'instagram',url:t(x.url),label:t(x.label)}));
   if(!wa.length)return alert('Keep at least one WhatsApp number. Customers use it to send orders.');
-  setDoc(doc(db,'settings','site'),{contacts:{whatsapp:wa,phones:ph,addresses:ad,socials:so}},{merge:true}).then(()=>{sC(null);alert('Saved. The site now uses these details.')})},
+  setDoc(doc(db,'settings','site'),{contacts:{whatsapp:wa,phones:ph,emails:em,addresses:ad,socials:so}},{merge:true}).then(()=>{sC(null);alert('Saved. The site now uses these details.')})},
  rows=(k,title,hint,render)=><div className="panel"><h3>{title}</h3><p className="note">{hint}</p>
   {v[k].map((x,i)=><div className="crw" key={i}>{render(x,i)}<button type="button" className="vx" aria-label="Remove" onClick={()=>del(k,i)}>×</button></div>)}
   {!v[k].length&&<p className="note">None added.</p>}<button type="button" className="btn ghost" onClick={()=>add(k)}>+ Add</button></div>,
@@ -131,6 +131,7 @@ function Contact({site}){const[c,sC]=useState(null),v=c??contactsOf(site),
  return <><Logos site={site} only/>
  {rows('whatsapp','WhatsApp numbers','The first number is the main one: every Order and Send-to-WhatsApp button uses it. Others appear on the Contact page.',numRow('whatsapp'))}
  {rows('phones','Calling numbers','Shown on the Contact page with a Call button.',numRow('phones'))}
+ {rows('emails','Email addresses','Shown on the Contact page as tappable email links. Add as many as you need.',(x,i)=><><input placeholder="Label (optional)" value={x.label||''} onChange={e=>up('emails',i,{label:e.target.value})}/><input type="email" inputMode="email" placeholder="name@example.com" value={x.email||''} onChange={e=>up('emails',i,{email:e.target.value})}/></>)}
  {rows('addresses','Physical addresses','Add a shop or pickup address if there is one. The first address also shows in the footer.',(x,i)=><><input placeholder="Label (e.g. Shop)" value={x.label||''} onChange={e=>up('addresses',i,{label:e.target.value})}/><input placeholder="Street, town, parish" value={x.text||''} onChange={e=>up('addresses',i,{text:e.target.value})}/></>)}
  {rows('socials','Social media links','Add as many as you need for Instagram, Facebook, TikTok or X. Paste the full link or just the username.',(x,i)=><><select value={x.kind||'instagram'} onChange={e=>up('socials',i,{kind:e.target.value})}>{SOCIAL_KINDS.map(([k,n])=><option key={k} value={k}>{n}</option>)}</select><input placeholder="Link or @username" value={x.url||''} onChange={e=>up('socials',i,{url:e.target.value})}/><input placeholder="Label (optional)" value={x.label||''} onChange={e=>up('socials',i,{label:e.target.value})}/></>)}
  <div className="panel"><button className="btn" onClick={save}>Save contact details</button></div></>}

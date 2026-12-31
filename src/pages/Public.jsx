@@ -50,5 +50,5 @@ export const About=()=><section className="wrap prose"><h1>Started at a home kit
 export const Contact=({site})=>{const c=contactsOf(site);return <section className="wrap prose"><h1>Order or ask</h1><p>WhatsApp is fastest.</p>
 <div className="cta">{c.whatsapp.map((x,i)=><a key={i} className={'btn'+(i?' ghost':'')} href={waTo(x.number,"Hi Emelia's!")} target="_blank" rel="noreferrer">WhatsApp{x.label?' '+x.label:''} {x.number}</a>)}</div>
 {c.phones.length>0&&<div className="cta">{c.phones.map((x,i)=><a key={i} className="btn ghost" href={`tel:+${normPhone(x.number)}`}>Call{x.label?' '+x.label:''} {x.number}</a>)}</div>}
-<p>{B.email&&<>Email: {B.email}<br/></>}{c.addresses.map((x,i)=><span key={i}>{x.label||'Address'}: {x.text}<br/></span>)}Delivery and pickup available. Cash and card.</p>
+<p>{c.emails.filter(x=>x.email).map((x,i)=><span key={'e'+i}>{x.label||'Email'}: <a href={`mailto:${x.email}`}>{x.email}</a><br/></span>)}{c.addresses.map((x,i)=><span key={i}>{x.label||'Address'}: {x.text}<br/></span>)}Delivery and pickup available. Cash and card.</p>
 {c.socials.length>0&&<div className="soc big">{c.socials.filter(x=>x.url).map((x,i)=><a key={i} href={socialUrl(x.kind,x.url)} target="_blank" rel="noreferrer">{x.label||(SOCIAL_KINDS.find(k=>k[0]===x.kind)||[,'Link'])[1]}</a>)}</div>}</section>};
